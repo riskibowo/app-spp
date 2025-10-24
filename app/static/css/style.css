@@ -1,0 +1,384 @@
+/* Global Reset & Font */
+:root {
+    --brand-blue: #0A69C2;
+    --brand-blue-dark: #08509a;
+    --brand-green: #1A936F;
+    --brand-red: #D90429;
+    --brand-gray-light: #f4f7fa;
+    --brand-gray-medium: #e9ecef;
+    --brand-gray-dark: #6c757d;
+    --text-dark: #212529;
+    --text-light: #ffffff;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--brand-gray-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Layout Utama */
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: var(--text-light);
+    border-right: 1px solid var(--brand-gray-medium);
+    padding: 2rem 1rem;
+    box-shadow: var(--shadow);
+    flex-shrink: 0; /* Mencegah sidebar menyusut */
+}
+
+.sidebar-header {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-align: center;
+    margin-bottom: 2rem;
+    text-decoration: none;
+    display: block;
+}
+
+.sidebar-menu {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li a {
+    display: block;
+    padding: 0.8rem 1rem;
+    color: var(--brand-gray-dark);
+    text-decoration: none;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar-menu li a:hover,
+.sidebar-menu li a.active {
+    background-color: var(--brand-blue);
+    color: var(--text-light);
+}
+
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar Atas */
+.navbar-top {
+    background-color: var(--text-light);
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--brand-gray-medium);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+}
+
+.navbar-user {
+    font-weight: 500;
+}
+
+.navbar-user span {
+    color: var(--brand-gray-dark);
+    text-transform: capitalize;
+}
+
+.btn-logout {
+    background-color: var(--brand-red);
+    color: var(--text-light);
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.btn-logout:hover {
+    background-color: #b00320;
+}
+
+/* Konten Halaman */
+.page-content {
+    padding: 2rem;
+    flex-grow: 1;
+}
+
+.page-header {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+}
+
+/* Kartu (Card) */
+.card {
+    background-color: var(--text-light);
+    border: 1px solid var(--brand-gray-medium);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--brand-gray-medium);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Statistik Dashboard */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background-color: var(--text-light);
+    border: 1px solid var(--brand-gray-medium);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card-title {
+    font-size: 1rem;
+    color: var(--brand-gray-dark);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.stat-card-value.green { color: var(--brand-green); }
+.stat-card-value.red { color: var(--brand-red); }
+.stat-card-value.blue { color: var(--brand-blue); }
+
+/* Tabel */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.table th,
+.table td {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    vertical-align: middle; /* Ubah ke middle agar lebih rapi */
+    border-bottom: 1px solid var(--brand-gray-medium);
+}
+
+.table th {
+    font-weight: 600;
+    color: var(--brand-gray-dark);
+    background-color: var(--brand-gray-light);
+}
+
+.table tbody tr:hover {
+    background-color: var(--brand-gray-light);
+}
+
+/* Status */
+.status-badge {
+    display: inline-block; /* Tambahkan agar padding bekerja */
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    line-height: 1; /* Atur line-height agar rapi */
+}
+
+.status-lunas {
+    background-color: #e0f8f0;
+    color: var(--brand-green);
+}
+
+.status-belum-lunas {
+    background-color: #fde6ea;
+    color: var(--brand-red);
+}
+
+/* Tombol (Button) */
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    vertical-align: middle; /* Agar sejajar dengan teks lain */
+}
+
+.btn-primary {
+    background-color: var(--brand-blue);
+    color: var(--text-light);
+}
+
+.btn-primary:hover {
+    background-color: var(--brand-blue-dark);
+}
+
+.btn-success {
+    background-color: var(--brand-green);
+    color: var(--text-light);
+}
+
+.btn-success:hover {
+    background-color: #157356;
+}
+
+/* Halaman Login */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: var(--brand-gray-light);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem;
+    /* Card style sudah diatur di atas */
+}
+
+.login-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    text-align: center;
+    color: var(--brand-gray-dark);
+    margin-bottom: 2rem;
+}
+
+/* Formulir */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+    border: 1px solid var(--brand-gray-medium);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(10, 105, 194, 0.2);
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.form-check-input {
+    margin-right: 0.5rem;
+}
+
+.form-check label { /* Agar label checkbox rapi */
+    margin-bottom: 0;
+}
+
+.btn-block {
+    display: block; /* Pastikan block */
+    width: 100%;
+    padding: 0.9rem;
+    font-size: 1rem;
+}
+
+/* Flash Messages */
+.flash-messages {
+    padding: 0; /* Hapus padding jika di .page-content sudah ada */
+    margin: 0;
+    margin-bottom: 1.5rem; /* Tambahkan margin bawah */
+    list-style-type: none;
+}
+
+.flash-message {
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.flash-message:last-child { /* Hapus margin bawah untuk item terakhir */
+    margin-bottom: 0;
+}
+
+.flash-message.success {
+    background-color: #e0f8f0;
+    color: var(--brand-green);
+    border: 1px solid #a3e9d1;
+}
+
+.flash-message.danger {
+    background-color: #fde6ea;
+    color: var(--brand-red);
+    border: 1px solid #f9b5c0;
+}
+
+.flash-message.info {
+    background-color: #e6f7ff;
+    color: var(--brand-blue);
+    border: 1px solid #b3e0ff;
+}
+
+.flash-message.warning {
+    background-color: #fffbeb;
+    color: #b45309; /* Warna kuning tua */
+    border: 1px solid #fde68a; /* Border kuning muda */
+}

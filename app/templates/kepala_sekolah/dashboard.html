@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% set load_chart_js = True %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-title">Total Pemasukan</div>
+        <div class="stat-card-value green">{{ stats.total_pemasukan }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title">Total Tunggakan</div>
+        <div class="stat-card-value red">{{ stats.total_tunggakan }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title">Persentase Lunas</div>
+        <div class="stat-card-value blue">{{ stats.persentase_lunas }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Grafik Pemasukan (6 Bulan Terakhir)
+    </div>
+    <div class="card-body">
+        <canvas id="pemasukanChart" width="400" height="150"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Daftar Tunggakan Siswa (Read-Only)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Siswa</th>
+                        <th>Kelas</th>
+                        <th>Tagihan</th>
+                        <th>Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if daftar_tunggakan %}
+                        {% for tagihan in daftar_tunggakan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ tagihan.siswa.nama_lengkap }}</td>
+                            <td>{{ tagihan.siswa.kelas }}</td>
+                            <td>{{ tagihan.deskripsi or (tagihan.bulan ~ ' ' ~ tagihan.tahun) }}</td> <td>Rp {{ "%.0f"|format(tagihan.jumlah | float) | replace(",", ".") }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem;">
+                                Tidak ada data tunggakan.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('pemasukanChart');
+        if (ctx) {
+            // Ambil data dari Jinja2
+            const chartData = {{ chart_data.data | tojson }};
+            const chartLabels = {{ chart_data.labels | tojson }};
+
+            new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: 'Pemasukan (Rp)',
+                        data: chartData,
+                        backgroundColor: 'rgba(10, 105, 194, 0.2)',
+                        borderColor: 'rgba(10, 105, 194, 1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return 'Rp ' + value.toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        // Perbaikan salah ketik 's'
+                                        label += 'Rp ' + context.parsed.y.toLocaleString('id-ID');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        
+    
+</script>
+{% endblock %} ```

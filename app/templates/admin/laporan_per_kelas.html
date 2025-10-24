@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        Rekapitulasi Status Pembayaran per Kelas
+    </div>
+    <div class="card-body">
+        <p style="color: var(--brand-gray-dark); margin-bottom: 1.5rem;">
+            Laporan ini menunjukkan jumlah siswa per kelas yang masih memiliki tunggakan (minimal satu tagihan 'Belum Lunas')
+            dan yang sudah melunasi semua tagihan mereka.
+        </p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Kelas</th>
+                        <th>Total Siswa</th>
+                        <th>Siswa Masih Menunggak</th>
+                        <th>Siswa Sudah Lunas Semua</th>
+                        <th>Persentase Lunas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if rekap_per_kelas %}
+                        {% for item in rekap_per_kelas %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ item.kelas }}</strong></td>
+                            <td>{{ item.total_siswa }}</td>
+                            <td>
+                                {% if item.belum_lunas > 0 %}
+                                    <span style="color: var(--brand-red); font-weight: bold;">{{ item.belum_lunas }}</span> siswa
+                                {% else %}
+                                    0 siswa
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.sudah_lunas > 0 %}
+                                    <span style="color: var(--brand-green); font-weight: bold;">{{ item.sudah_lunas }}</span> siswa
+                                {% else %}
+                                    0 siswa
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.total_siswa > 0 %}
+                                    {{ "%.1f%%"|format((item.sudah_lunas / item.total_siswa) * 100) }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 2rem;">
+                                Belum ada data siswa atau tagihan untuk ditampilkan.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        Informasi Siswa
+    </div>
+    <div class="card-body">
+        <p><strong>Nama Lengkap:</strong> {{ siswa.nama_lengkap }}</p>
+        <p><strong>NIS:</strong> {{ siswa.nis }}</p>
+        <p><strong>Kelas:</strong> {{ siswa.kelas }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Tagihan Aktif (Belum Lunas)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tagihan</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if tagihan_aktif %}
+                        {% for tagihan in tagihan_aktif %}
+                        <tr>
+                            <td>{{ tagihan.bulan }} {{ tagihan.tahun }}</td>
+                            <td>Rp {{ "%.0f"|format(tagihan.jumlah | float) | replace(",", ".") }}</td>
+                            <td>
+                                <span class="status-badge status-belum-lunas">
+                                    {{ tagihan.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem;">
+                                Tidak ada tagihan aktif.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        <p style="margin-top: 1rem; color: var(--brand-gray-dark);">
+            *Silakan lakukan pembayaran ke Administrasi (TU) Sekolah dan tunggu konfirmasi manual dari Admin.
+        </p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Riwayat Pembayaran
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tagihan</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                        <th>Tanggal Bayar</th>
+                        <th>Kuitansi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if riwayat_lunas %}
+                        {% for tagihan in riwayat_lunas %}
+                        <tr>
+                            <td>{{ tagihan.bulan }} {{ tagihan.tahun }}</td>
+                            <td>Rp {{ "%.0f"|format(tagihan.jumlah | float) | replace(",", ".") }}</td>
+                            <td>
+                                <span class="status-badge status-lunas">
+                                    {{ tagihan.status }}
+                                </span>
+                            </td>
+                            <td>{{ tagihan.tanggal_bayar.strftime('%d %B %Y') if tagihan.tanggal_bayar else '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('main.download_kuitansi', tagihan_id=tagihan.id) }}" class="btn btn-primary">
+                                    Download
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem;">
+                                Belum ada riwayat pembayaran.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

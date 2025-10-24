@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>Daftar Siswa Terdaftar</span>
+        <a href="{{ url_for('main.tambah_siswa') }}" class="btn btn-primary">
+            + Tambah Siswa Baru
+        </a>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.manajemen_siswa') }}" style="margin-bottom: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: end;">
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filter_kelas">Kelas</label>
+                    <select id="filter_kelas" name="filter_kelas" class="form-control">
+                        <option value="">-- Semua Kelas --</option>
+                        {% for kelas in daftar_kelas_unik %}
+                            <option value="{{ kelas }}" {% if request.args.get('filter_kelas') == kelas %}selected{% endif %}>
+                                {{ kelas }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filter_jurusan">Jurusan</label>
+                    <select id="filter_jurusan" name="filter_jurusan" class="form-control">
+                        <option value="">-- Semua Jurusan --</option>
+                        {% for jurusan in daftar_jurusan_unik %}
+                            <option value="{{ jurusan }}" {% if request.args.get('filter_jurusan') == jurusan %}selected{% endif %}>
+                                {{ jurusan }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0; grid-column: span 2;">
+                    <label for="search_query">Cari Nama/NIS</label>
+                    <input type="text" id="search_query" name="search_query" class="form-control" 
+                           placeholder="Masukkan Nama atau NIS siswa..." 
+                           value="{{ request.args.get('search_query', '') }}">
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Terapkan Filter & Cari</button>
+                <a href="{{ url_for('main.manajemen_siswa') }}" class="btn" style="background-color: var(--brand-gray-medium); color: var(--text-dark);">Reset</a>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>NIS</th>
+                        <th>Nama Lengkap</th>
+                        <th>Kelas</th>
+                        <th>Jurusan</th>
+                        <th>Username Akun</th>
+                        <th style="width: 200px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if daftar_siswa %}
+                        {% for siswa in daftar_siswa %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ siswa.nis }}</td>
+                            <td>{{ siswa.nama_lengkap }}</td>
+                            <td>{{ siswa.kelas }}</td>
+                            <td>{{ siswa.jurusan or '-' }}</td> 
+                            <td>{{ siswa.user_account.username if siswa.user_account else 'Belum terhubung' }}</td>
+                            <td>
+                                <a href="{{ url_for('main.buat_tagihan_personal', siswa_id=siswa.id) }}"
+                                   class="btn btn-success" style="margin-right: 5px; font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                                   Buat Tagihan
+                                </a>
+                                <a href="{{ url_for('main.edit_siswa', siswa_id=siswa.id) }}" class="btn"
+                                   style="background-color: #ffc107; color: black; border: none; font-size: 0.8rem; padding: 0.4rem 0.8rem; margin-right: 5px;">
+                                   Edit
+                                </a>
+                                <form action="{{ url_for('main.hapus_siswa', siswa_id=siswa.id) }}" method="POST" style="display: inline;"
+                                      onsubmit="return confirm('PERINGATAN: Menghapus siswa juga akan menghapus akun login dan SEMUA data tagihan terkait. Anda yakin?');">
+                                    <button type="submit" class="btn btn-danger"
+                                            style="background-color: var(--brand-red); color: white; font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem;">
+                                Tidak ada data siswa yang sesuai dengan filter.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

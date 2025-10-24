@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-Migrate
+mysql-connector-python
+pandas
+openpyxl
+reportlab
+Werkzeug

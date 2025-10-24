@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-header">
+        Buat Tagihan SPP Massal
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.buat_tagihan') }}" method="POST" novalidate>
+            <p style="color: var(--brand-gray-dark); margin-bottom: 1.5rem;">
+                Formulir ini akan men-generate tagihan untuk siswa berdasarkan filter yang dipilih.
+                Sistem akan otomatis mencegah tagihan ganda (Kategori, Bulan, dan Tahun yang sama untuk siswa yang sama).
+            </p>
+
+            <div class="form-group">
+                <label for="kategori_id">Kategori Tagihan</label>
+                <select id="kategori_id" name="kategori_id" class="form-control" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    {% for kategori in daftar_kategori %}
+                        <option value="{{ kategori.id }}">{{ kategori.nama }}</option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Pilih jenis tagihan. Tambah kategori baru di menu <a href="{{ url_for('main.manajemen_kategori') }}">Manajemen Kategori</a>.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="target_kelas">Target Kelas</label>
+                <select id="target_kelas" name="target_kelas" class="form-control" required>
+                    <option value="semua">-- Semua Siswa Aktif --</option>
+                    {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas }}">{{ kelas }}</option>
+                    {% endfor %}
+                </select>
+                <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Pilih kelas mana yang akan menerima tagihan ini.
+                </small>
+            </div>
+
+            <hr style="margin: 2rem 0; border-color: var(--brand-gray-medium);">
+
+            <div class="form-group">
+                <label for="bulan">Bulan (Opsional)</label>
+                <select id="bulan" name="bulan" class="form-control">
+                    <option value="">-- Tidak Spesifik Bulan --</option>
+                    <option value="Januari">Januari</option>
+                    <option value="Februari">Februari</option>
+                    <option value="Maret">Maret</option>
+                    <option value="April">April</option>
+                    <option value="Mei">Mei</option>
+                    <option value="Juni">Juni</option>
+                    <option value="Juli">Juli</option>
+                    <option value="Agustus">Agustus</option>
+                    <option value="September">September</option>
+                    <option value="Oktober">Oktober</option>
+                    <option value="November">November</option>
+                    <option value="Desember">Desember</option>
+                </select>
+                 <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Kosongkan jika tagihan tidak terkait bulan (misal: Uang Gedung).
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="tahun">Tahun (Opsional)</label>
+                <input type="number" id="tahun" name="tahun" class="form-control"
+                       placeholder="Contoh: 2024" min="2020" max="2099">
+                <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Kosongkan jika tagihan tidak terkait tahun.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="jumlah">Jumlah Tagihan (Rp)</label>
+                <input type="number" id="jumlah" name="jumlah" class="form-control" required
+                       placeholder="Contoh: 500000 (tanpa titik atau koma)">
+            </div>
+
+            <div class="form-group">
+                <label for="deskripsi">Deskripsi Tambahan (Opsional)</label>
+                <input type="text" id="deskripsi" name="deskripsi" class="form-control"
+                       placeholder="Contoh: Pembayaran Uang Gedung TA 2024/2025">
+                 <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Jika kosong, deskripsi akan dibuat otomatis dari Kategori/Bulan/Tahun.
+                </small>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary"
+                        onclick="return confirm('Anda yakin ingin membuat tagihan ini?')">
+                    Generate Tagihan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

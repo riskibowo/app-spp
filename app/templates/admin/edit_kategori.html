@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-header">
+        Edit Nama Kategori
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.edit_kategori', kategori_id=kategori.id) }}" method="POST" novalidate>
+            <div class="form-group">
+                <label for="nama_kategori">Nama Kategori</label>
+                <input type="text" id="nama_kategori" name="nama_kategori" class="form-control" required value="{{ kategori.nama }}">
+                <small style="color: var(--brand-gray-dark); margin-top: 5px; display: block;">
+                    Masukkan nama kategori yang baru.
+                </small>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+                <a href="{{ url_for('main.manajemen_kategori') }}" class="btn" style="background-color: var(--brand-gray-medium); color: var(--text-dark);">
+                    Batal
+                </a>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

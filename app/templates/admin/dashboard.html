@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="dashboard-grid">
+    <div class="card text-white bg-primary mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Total Siswa Terdaftar</h5>
+            <p class="card-text fs-2">{{ stats.total_siswa }}</p>
+        </div>
+        <div class="card-footer text-end">
+            <a href="{{ url_for('main.manajemen_siswa') }}" class="text-white">Lihat Detail &raquo;</a>
+        </div>
+    </div>
+
+    <div class="card text-white mb-3" style="background-color: var(--brand-red);">
+        <div class="card-body">
+            <h5 class="card-title">Total Seluruh Tunggakan</h5>
+            <p class="card-text fs-3">{{ stats.total_tunggakan }}</p>
+        </div>
+        <div class="card-footer text-end">
+            <a href="{{ url_for('main.laporan_tunggakan') }}" class="text-white">Lihat Laporan &raquo;</a>
+        </div>
+    </div>
+
+    <div class="card text-white bg-success mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Pemasukan Tahun {{ stats.tahun_ini }} (Lunas)</h5>
+            <p class="card-text fs-3">{{ stats.pemasukan_tahun_ini }}</p>
+        </div>
+        <div class="card-footer text-end">
+            <small>Target Tahunan: {{ stats.target_tahunan }}</small>
+        </div>
+    </div>
+
+    <div class="card text-dark mb-3" style="background-color: var(--brand-warning);">
+        <div class="card-body">
+            <h5 class="card-title">{{ stats.analisa_target }}</h5>
+            <p class="card-text fs-2">{{ stats.persentase_target }}</p>
+        </div>
+        <div class="card-footer text-end">
+             <a href="{{ url_for('main.laporan_tunggakan') }}" class="text-dark">Lihat Tagihan &raquo;</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Impor Data Siswa Massal</div>
+            <div class="card-body">
+                <p>Upload file **CSV** yang berisi daftar siswa baru. Header kolom wajib: `nis`, `nama_lengkap`, `kelas`, dan opsional `jurusan`.</p>
+                <form action="{{ url_for('main.import_siswa') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <input type="file" class="form-control" name="file_csv" accept=".csv" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Mulai Impor Siswa</button>
+                </form>
+                <small class="form-text text-muted mt-2">Akun login default akan dibuat dengan Username: NIS, Password: spp[NIS].</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Aksi Cepat</div>
+            <div class="card-body d-grid gap-2">
+                <a href="{{ url_for('main.buat_tagihan') }}" class="btn btn-success">Buat Tagihan Massal</a>
+                <a href="{{ url_for('main.daftar_kategori') }}" class="btn btn-secondary">Manajemen Kategori</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

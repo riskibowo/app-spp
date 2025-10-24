@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Form Filter -->
+<div class="card">
+    <div class="card-header">
+        Filter Laporan Tunggakan
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.laporan_tunggakan') }}" id="filterForm">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: end;">
+                <!-- Filter Kategori -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filter_kategori">Kategori</label>
+                    <select id="filter_kategori" name="filter_kategori" class="form-control">
+                        <option value="">-- Semua Kategori --</option>
+                        {% for kategori in daftar_kategori %}
+                            <option value="{{ kategori.id }}" {% if request.args.get('filter_kategori') == kategori.id|string %}selected{% endif %}>
+                                {{ kategori.nama }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Filter Bulan -->
+                <div class="form-group" style="margin-bottom: 0;">
+                     <label for="filter_bulan">Bulan Tagihan</label>
+                    <select id="filter_bulan" name="filter_bulan" class="form-control">
+                        <option value="">-- Semua Bulan --</option>
+                        {% set bulan_list = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"] %}
+                        {% for bln in bulan_list %}
+                        <option value="{{ bln }}" {% if request.args.get('filter_bulan') == bln %}selected{% endif %}>{{ bln }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                 <!-- Filter Tahun -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filter_tahun">Tahun Tagihan</label>
+                    <input type="number" id="filter_tahun" name="filter_tahun" class="form-control"
+                           placeholder="Contoh: 2024" min="2020" max="2099" value="{{ request.args.get('filter_tahun', '') }}">
+                </div>
+                 <!-- Filter Kelas -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filter_kelas">Kelas Siswa</label>
+                    <select id="filter_kelas" name="filter_kelas" class="form-control">
+                        <option value="">-- Semua Kelas --</option>
+                         {% for kelas in daftar_kelas %}
+                            <option value="{{ kelas }}" {% if request.args.get('filter_kelas') == kelas %}selected{% endif %}>{{ kelas }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" id="applyFilterBtn">Terapkan Filter</button>
+                <a href="{{ url_for('main.laporan_tunggakan') }}" class="btn" style="background-color: var(--brand-gray-medium); color: var(--text-dark);">Reset Filter</a>
+                
+                <!-- (BARU) Tombol Ekspor -->
+                <button type="button" class="btn btn-success" id="exportBtn">Ekspor ke CSV</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Hasil -->
+<div class="card">
+    <div class="card-header">
+        Daftar Tagihan Belum Lunas (Hasil Filter)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Siswa</th>
+                        <th>Kelas</th>
+                        <th>Jurusan</th> <!-- Tambah kolom Jurusan -->
+                        <th>Tagihan</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if daftar_tunggakan %}
+                        {% for tagihan in daftar_tunggakan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ tagihan.siswa.nama_lengkap }}</td>
+                            <td>{{ tagihan.siswa.kelas }}</td>
+                            <td>{{ tagihan.siswa.jurusan or '-' }}</td> <!-- Tampilkan Jurusan -->
+                            <!-- Tampilkan Deskripsi atau Kategori+Bulan+Tahun -->
+                            <td>{{ tagihan.deskripsi or (tagihan.kategori.nama ~ ' ' ~ (tagihan.bulan if tagihan.bulan else '') ~ ' ' ~ (tagihan.tahun if tagihan.tahun else '')) | trim }}</td>
+                            <td>Rp {{ "%.0f"|format(tagihan.jumlah | float) | replace(",", ".") }}</td>
+                            <td>
+                                <span class="status-badge status-{{ tagihan.status | lower | replace(' ', '-') }}">
+                                    {{ tagihan.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('main.konfirmasi_bayar', tagihan_id=tagihan.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-success" onclick="return confirm('Anda yakin ingin mengkonfirmasi tagihan ini sebagai LUNAS?')">
+                                        Konfirmasi Lunas
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 2rem;">
+                                Tidak ada data tunggakan yang sesuai dengan filter.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Logika JavaScript untuk tombol Ekspor -->
+<script>
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        // Ambil semua parameter filter dari form saat ini
+        const form = document.getElementById('filterForm');
+        const formData = new FormData(form);
+        const params = new URLSearchParams();
+
+        for (const [key, value] of formData.entries()) {
+            if (value) {
+                params.append(key, value);
+            }
+        }
+
+        // Redirect ke route baru untuk ekspor, membawa semua parameter filter
+        window.location.href = "{{ url_for('main.ekspor_tunggakan') }}?" + params.toString();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or 'Sistem SPP' }}</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% if load_chart_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% endif %}
+</head>
+<body>
+
+    {% if current_user.is_authenticated %}
+    <div class="wrapper">
+        <aside class="sidebar">
+            <a href="{{ url_for('main.index') }}" class="sidebar-header">SPP-Sekolah</a>
+            
+            <ul class="sidebar-menu">
+                {% if session.get('role') == 'admin' %}
+                    <li><a href="{{ url_for('main.admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'main.admin_dashboard' }}">Dashboard</a></li>
+                    
+                    <li><a href="{{ url_for('main.manajemen_siswa') }}"
+                           class="{{ 'active' if 'manajemen_siswa' in request.endpoint or 'tambah_siswa' in request.endpoint or 'edit_siswa' in request.endpoint }}">Manajemen Siswa</a></li>
+                    
+                    <li><a href="{{ url_for('main.buat_tagihan') }}"
+                           class="{{ 'active' if request.endpoint == 'main.buat_tagihan' }}">Buat Tagihan</a></li>
+
+                    <!-- PERBAIKAN LINK ENDPOINT -->
+                    <li><a href="{{ url_for('main.daftar_kategori') }}"
+                           class="{{ 'active' if 'kategori' in request.endpoint }}">Manajemen Kategori</a></li>
+
+                    <li><a href="{{ url_for('main.laporan_tunggakan') }}" class="{{ 'active' if request.endpoint == 'main.laporan_tunggakan' }}">Laporan Tunggakan</a></li>
+                    <li><a href="{{ url_for('main.laporan_per_kelas') }}" class="{{ 'active' if request.endpoint == 'main.laporan_per_kelas' }}">Laporan per Kelas</a></li>
+                
+                {% elif session.get('role') == 'siswa' %}
+                    <li><a href="{{ url_for('main.siswa_dashboard') }}" class="{{ 'active' if 'siswa_dashboard' in request.endpoint }}">Dashboard Saya</a></li>
+                
+                {% elif session.get('role') == 'kepala_sekolah' %}
+                    <li><a href="{{ url_for('main.kepsek_dashboard') }}" class="{{ 'active' if 'kepsek_dashboard' in request.endpoint }}">Dashboard Pimpinan</a></li>
+                {% endif %}
+            </ul>
+        </aside>
+        
+        <main class="main-content">
+            <nav class="navbar-top">
+                <div class="navbar-user">
+                    Halo, <b>{{ current_user.username }}</b> <span>(Role: {{ current_user.role }})</span>
+                </div>
+                <a href="{{ url_for('main.logout') }}" class="btn-logout">Logout</a>
+            </nav>
+            
+            <div class="page-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <ul class="flash-messages">
+                        {% for category, message in messages %}
+                            <li class="flash-message {{ category }}">{{ message }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endwith %}
+
+                <h1 class="page-header">{{ title or 'Halaman' }}</h1>
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% else %}
+    <div class="login-container">
+        {% block login_content %}{% endblock %}
+    </div>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
